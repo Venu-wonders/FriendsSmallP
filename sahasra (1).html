@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hello Sahasra 🐱</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(160deg, #ffd6e8, #ffb6d5, #ff8fc2);
+    background-size: 400% 400%;
+    animation: bgMove 10s ease infinite;
+  }
+  @keyframes bgMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .screen {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  .screen.active { display: flex; animation: fadeSlide 0.5s ease; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .floating-cat {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.8;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  h1 {
+    color: #d6006e;
+    font-size: 2.2rem;
+    text-shadow: 2px 2px 0 #fff, 0 0 20px rgba(255,255,255,0.6);
+    margin-bottom: 10px;
+    animation: pop 1.2s ease infinite alternate;
+  }
+  @keyframes pop {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+
+  .catface {
+    font-size: 4.5rem;
+    margin: 10px 0;
+    animation: wiggle 2s ease-in-out infinite;
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(214,0,110,0.25);
+    transition: all 0.3s ease;
+  }
+  .dot.done { background: #d6006e; transform: scale(1.2); }
+
+  p.subtitle {
+    color: #a3004c;
+    font-size: 1.05rem;
+    margin-bottom: 25px;
+  }
+
+  button {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.05rem;
+    border-radius: 50px;
+    transition: all 0.25s ease;
+  }
+
+  .main-btn {
+    background: #ff4fa3;
+    color: white;
+    padding: 15px 38px;
+    box-shadow: 0 8px 20px rgba(255, 79, 163, 0.5);
+  }
+  .main-btn:active { transform: scale(0.95); }
+  .main-btn:hover { background: #ff2f92; }
+
+  .choice-row {
+    display: flex;
+    width: min(90vw, 380px);
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .choice-btn {
+    flex: 1;
+    padding: 16px 10px;
+    border-radius: 40px;
+    color: white;
+    font-size: 1.05rem;
+  }
+  .choice-yes { background: linear-gradient(135deg, #ff8fc4, #ff4fa3); }
+  .choice-no { background: linear-gradient(135deg, #b8b8b8, #8f8f8f); }
+
+  /* Special shrinking row for the final question */
+  .btn-row {
+    display: flex;
+    width: min(90vw, 420px);
+    height: 70px;
+    margin-top: 25px;
+    gap: 10px;
+  }
+  #yesBtn, #noBtn {
+    height: 100%;
+    color: white;
+    font-size: 1rem;
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: flex-grow 0.35s ease, font-size 0.35s ease;
+  }
+  #yesBtn { background: linear-gradient(135deg, #ff5fa2, #ff2f92); flex-grow: 1; }
+  #noBtn { background: #d3d3d3; color: #555; flex-grow: 1; }
+
+  .popup-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 182, 213, 0.6);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .popup-overlay.active { display: flex; }
+
+  .popup-box {
+    background: white;
+    border-radius: 25px;
+    padding: 28px 22px;
+    max-width: 85%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(214, 0, 110, 0.4);
+    animation: popIn 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .popup-box h2 {
+    color: #d6006e;
+    margin-bottom: 8px;
+    font-size: 1.4rem;
+  }
+  .popup-box p.pmsg {
+    color: #a3004c;
+    font-size: 1rem;
+    margin: 8px 0 5px;
+  }
+
+  .popup-emoji {
+    font-size: 3rem;
+    margin: 12px 0;
+    animation: bounceCats 1s ease infinite alternate;
+  }
+  @keyframes bounceCats {
+    from { transform: translateY(0); }
+    to { transform: translateY(-15px); }
+  }
+
+  .confetti {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: confettiFall 2.5s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(300px) rotate(360deg); opacity: 0; }
+  }
+
+  .popup-ok-btn {
+    margin-top: 15px;
+    background: #ff4fa3;
+    color: white;
+    padding: 12px 30px;
+  }
+
+  .waiting-text {
+    color: #d6006e;
+    font-size: 1.3rem;
+    margin-top: 15px;
+    animation: heartbeat 1.2s ease infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.6rem; }
+    .catface { font-size: 3.6rem; }
+    .btn-row { height: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bgCats"></div>
+
+<!-- Screen 0: Home -->
+<div class="screen active" id="homeScreen">
+  <div class="catface">🐱</div>
+  <h1>Hello Sahasra! 💕</h1>
+  <p class="subtitle">Someone cute wants to ask you a few things... 😻🐾</p>
+  <button class="main-btn" id="getStartedBtn">Get Started 🐾</button>
+</div>
+
+<!-- Screen 1: Do you know how much I like you -->
+<div class="screen" id="q1Screen">
+  <div class="progress-dots">
+    <div class="dot done"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+  <div class="catface">🐈</div>
+  <h1>Do you know how much I like you? 🤔💗</h1>
+  <p class="subtitle">Think carefully before answering... 👀</p>
+  <div class="choice-row">
+    <button class="choice-btn choice-yes" id="q1Yes">Yes 😊</button>
+    <button class="choice-btn choice-no" id="q1No">No 🙈</button>
+  </div>
+</div>
+
+<!-- Screen 2: How was your day -->
+<div class="screen" id="q2Screen">
+  <div class="progress-dots">
+    <div class="dot done"></div><div class="dot done"></div><div class="dot"></div>
+  </div>
+  <div class="catface">😸</div>
+  <h1>How was your day? 🌸</h1>
+  <p class="subtitle">Be honest with me... 🐾</p>
+  <div class="choice-row">
+    <button class="choice-btn choice-yes" id="q2Good">Good 😊</button>
+    <button class="choice-btn choice-no" id="q2Bad">Bad 😔</button>
+  </div>
+</div>
+
+<!-- Screen 3: The plan question (shrinking mechanic) -->
+<div class="screen" id="questionScreen">
+  <div class="progress-dots">
+    <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+  </div>
+  <div class="catface">😺</div>
+  <h1>What about our plan to go out? 🐾</h1>
+  <p class="subtitle">Choose wisely... 👀</p>
+  <div class="btn-row">
+    <button id="yesBtn">Yes 😻</button>
+    <button id="noBtn">No 🙀</button>
+  </div>
+</div>
+
+<!-- Generic Popup (reused for q1 / q2 answers) -->
+<div class="popup-overlay" id="genericPopup">
+  <div class="popup-box" id="genericPopupBox">
+    <div class="popup-emoji" id="genericEmoji">😻</div>
+    <h2 id="genericTitle">Title</h2>
+    <p class="pmsg" id="genericMsg">Message</p>
+    <button class="popup-ok-btn" id="genericOkBtn">Continue 🐾</button>
+  </div>
+</div>
+
+<!-- Final "I knew you'd accept" Popup -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-box" id="popupBox">
+    <h2>I Knew You'd Accept It! 🎉</h2>
+    <div class="popup-emoji">😻🐱💖🐈💕</div>
+    <p class="pmsg">Best decision ever made by the cutest person! 🥰</p>
+    <button class="popup-ok-btn" id="popupOkBtn">Yayy! 🐾</button>
+  </div>
+</div>
+
+<!-- Screen 4: Waiting -->
+<div class="screen" id="waitingScreen">
+  <div class="catface">🐈‍⬛💕</div>
+  <h1>Yayy! 🎉</h1>
+  <div class="waiting-text">Waiting for it... 🐾💗</div>
+</div>
+
+<script>
+  const bgCats = document.getElementById('bgCats');
+  const catEmojis = ['🐱','🐾','💕','😻','🐈'];
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('div');
+    el.className = 'floating-cat';
+    el.textContent = catEmojis[Math.floor(Math.random() * catEmojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (6 + Math.random() * 8) + 's';
+    el.style.animationDelay = (Math.random() * 8) + 's';
+    el.style.fontSize = (1.2 + Math.random() * 2) + 'rem';
+    bgCats.appendChild(el);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  const genericPopup = document.getElementById('genericPopup');
+  const genericEmoji = document.getElementById('genericEmoji');
+  const genericTitle = document.getElementById('genericTitle');
+  const genericMsg = document.getElementById('genericMsg');
+  const genericOkBtn = document.getElementById('genericOkBtn');
+  let nextScreenAfterPopup = null;
+
+  function openGenericPopup(emoji, title, msg, nextScreen) {
+    genericEmoji.textContent = emoji;
+    genericTitle.textContent = title;
+    genericMsg.textContent = msg;
+    nextScreenAfterPopup = nextScreen;
+    genericPopup.classList.add('active');
+  }
+
+  genericOkBtn.addEventListener('click', () => {
+    genericPopup.classList.remove('active');
+    if (nextScreenAfterPopup) showScreen(nextScreenAfterPopup);
+  });
+
+  document.getElementById('getStartedBtn').addEventListener('click', () => {
+    showScreen('q1Screen');
+  });
+
+  document.getElementById('q1Yes').addEventListener('click', () => {
+    openGenericPopup('😝💖', 'Nope!', "Even YOU can't imagine how much! 💗", 'q2Screen');
+  });
+  document.getElementById('q1No').addEventListener('click', () => {
+    openGenericPopup('😏💕', 'Well then...', "You even can't imagine how much! 😘", 'q2Screen');
+  });
+
+  document.getElementById('q2Good').addEventListener('click', () => {
+    openGenericPopup('😢', 'Without me?', "Really? A good day... without me? 🥺", 'questionScreen');
+  });
+  document.getElementById('q2Bad').addEventListener('click', () => {
+    openGenericPopup('😊', 'I knew it!', "Yes, I know, it's a bad day without me 😏💗", 'questionScreen');
+  });
+
+  let yesGrow = 1;
+  let noGrow = 1;
+  const maxSteps = 6;
+  let step = 0;
+
+  function updateButtons() {
+    document.getElementById('yesBtn').style.flexGrow = yesGrow;
+    document.getElementById('noBtn').style.flexGrow = noGrow;
+    const yesSize = 1 + (step * 0.15);
+    document.getElementById('yesBtn').style.fontSize = Math.min(yesSize, 1.9) + 'rem';
+    const noSize = Math.max(1 - (step * 0.15), 0.1);
+    document.getElementById('noBtn').style.fontSize = noSize + 'rem';
+    if (step >= maxSteps) {
+      document.getElementById('noBtn').style.display = 'none';
+    }
+  }
+
+  document.getElementById('noBtn').addEventListener('click', () => {
+    if (step < maxSteps) {
+      step++;
+      yesGrow += 3;
+      noGrow = Math.max(noGrow - 0.8, 0.05);
+      updateButtons();
+    }
+  });
+
+  document.getElementById('yesBtn').addEventListener('click', () => {
+    showFinalPopup();
+  });
+
+  function showFinalPopup() {
+    const overlay = document.getElementById('popupOverlay');
+    overlay.classList.add('active');
+    spawnConfetti();
+  }
+
+  function spawnConfetti() {
+    const box = document.getElementById('popupBox');
+    const emojis = ['🎉','💖','😻','🐾','✨','🐱'];
+    for (let i = 0; i < 20; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      c.style.left = Math.random() * 90 + '%';
+      c.style.animationDelay = (Math.random() * 1.5) + 's';
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      box.appendChild(c);
+    }
+  }
+
+  document.getElementById('popupOkBtn').addEventListener('click', () => {
+    document.getElementById('popupOverlay').classList.remove('active');
+    showScreen('waitingScreen');
+  });
+</script>
+
+</body>
+</html>
